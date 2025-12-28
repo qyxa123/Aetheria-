@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { analyzeAndGenerate } from "@/app/actions/analyze";
 import ParticleLoader from "./ParticleLoader";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,62 @@ export default function DreamForm() {
   const [model, setModel] = useState<string | null>(null);
   const [stylePreset, setStylePreset] = useState<string>(""); 
   const [history, setHistory] = useState<Array<{ analysis: AnalysisResult; imageBase64?: string | null; imageUrl?: string | null }>>([]);
+  const [ambientOn, setAmbientOn] = useState(false);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const ambientNodeRef = useRef<OscillatorNode | null>(null);
+  const [loaderMessage, setLoaderMessage] = useState<string>("Shaping Dreamscape...");
   const resultRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!loading) return;
+    setLoaderMessage("Analyzing Psyche...");
+    const t1 = setTimeout(() => setLoaderMessage("Painting Dreamscape..."), 1200);
+    const t2 = setTimeout(() => setLoaderMessage("Finalizing Aura..."), 2400);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [loading]);
+
+  useEffect(() => {
+    return () => {
+      if (ambientNodeRef.current) {
+        ambientNodeRef.current.stop();
+        ambientNodeRef.current.disconnect();
+        ambientNodeRef.current = null;
+      }
+      if (audioCtxRef.current) {
+        audioCtxRef.current.close();
+        audioCtxRef.current = null;
+      }
+    };
+  }, []);
+
+  function startAmbient(vibe: string) {
+    if (!ambientOn) return;
+    try {
+      if (!audioCtxRef.current) {
+        const maybeWebkit = (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        const Ctor = (window.AudioContext || maybeWebkit) as typeof AudioContext;
+        audioCtxRef.current = new Ctor();
+      }
+      const ctx = audioCtxRef.current!;
+      if (ambientNodeRef.current) {
+        ambientNodeRef.current.stop();
+        ambientNodeRef.current.disconnect();
+      }
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const base = /calm|serene|peace/i.test(vibe) ? 220 : /mysterious|dark|ominous/i.test(vibe) ? 110 : 300;
+      osc.type = "sine";
+      osc.frequency.value = base;
+      gain.gain.value = 0.02;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      ambientNodeRef.current = osc;
+    } catch {}
+  }
 
   async function onSubmit() {
     if (input.trim().length < 4) {
@@ -63,6 +118,9 @@ export default function DreamForm() {
         arr.unshift(item);
         localStorage.setItem("aetheria_history_v2", JSON.stringify(arr.slice(0, 20)));
         setHistory(arr.slice(0, 20));
+      } catch {}
+      try {
+        startAmbient(data.analysis.vibe_check);
       } catch {}
     } catch (e) {
       setError(
@@ -131,6 +189,25 @@ export default function DreamForm() {
                 <option value="Minimalist sketch, monochrome lines, negative space">Minimalist Sketch</option>
               </select>
             </div>
+            <div className="flex items-end">
+              <label className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 p-3 text-white">
+                <input
+                  type="checkbox"
+                  checked={ambientOn}
+                  onChange={(e) => {
+                    setAmbientOn(e.target.checked);
+                    if (!e.target.checked) {
+                      if (ambientNodeRef.current) {
+                        ambientNodeRef.current.stop();
+                        ambientNodeRef.current.disconnect();
+                        ambientNodeRef.current = null;
+                      }
+                    }
+                  }}
+                />
+                <span className="text-sm">Ambient Soundtrack</span>
+              </label>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <Button
@@ -164,7 +241,7 @@ export default function DreamForm() {
       >
         {loading ? (
           <div className="flex w-full items-center justify-center py-16">
-            <ParticleLoader active />
+            <ParticleLoader active message={loaderMessage} />
           </div>
         ) : (
           <>

@@ -1,37 +1,56 @@
-# Aetheria v2 — Open Source & Pro
+# Aetheria v2 — Dream & Life Path Visualizer
 
-Professional, user-owned keys, stunning UI, and rich features.
+```
+      _   _      _                 _         
+  ___| |_| | ___| |__   ___   ___ | |_ _   _ 
+ / _ \ __| |/ _ \ '_ \ / _ \ / _ \| __| | | |
+|  __/ |_| |  __/ | | | (_) | (_) | |_| |_| |
+ \___|\__|_|\___|_| |_|\___/ \___/ \__|\__, |
+                                       |___/ 
+```
+
+Aetheria v2 turns your dream or goal into a bilingual psychoanalysis, symbolic breakdown, art direction, and a generated visual. It’s designed for user-owned API keys with a stunning, responsive UI.
+
+## Features
+- User-owned keys (DeepSeek, OpenAI, custom compatible providers)
+- Settings modal (API Key, Base URL, Model Name, Image Provider)
+- Art style presets (Cyberpunk, Ghibli, Oil Painting, Surrealism, Minimalist Sketch)
+- Dream Gallery saved locally
+- Ambient soundtrack (optional)
+- Bento Grid & Glassmorphism 2.0, 60fps-friendly animations
+- Export PNG of your personalized analysis and image
 
 ## Quick Start
-- Open the app, click “Settings” and paste:
-  - API Key (DeepSeek/OpenAI/Proxy)
-  - Base URL (e.g. `https://api.deepseek.com/v1`, `https://api.openai.com/v1`)
-  - Model Name (e.g. `deepseek-chat`, `gpt-5`, `gpt-4o`)
-  - Image Provider (`openai` or `pollinations`)
-- Settings are stored locally (browser localStorage). No server-side keys.
+1. Install dependencies:
+   - `npm install`
+2. Run development:
+   - `npm run dev` → open http://localhost:3000
+3. Open the Settings modal and enter:
+   - API Key
+   - Base URL (e.g., `https://api.deepseek.com/v1` or `https://api.openai.com/v1`)
+   - Model Name (e.g., `deepseek-chat`, `gpt-4o-mini`)
+   - Image Provider (`openai` for DALL·E 3, or `pollinations` for free images)
 
-Restart the dev server after changes.
-
-## Provider Examples
-- DeepSeek: Base URL `https://api.deepseek.com/v1`, Model `deepseek-chat`
-- OpenAI: Base URL `https://api.openai.com/v1`, Model `gpt-5`
-- Proxy/Local: Your proxy base URL + model name
-
-## Image Options
-- `IMAGE_PROVIDER=openai` — Uses DALL·E 3 via Images API.
-- `IMAGE_PROVIDER=pollinations` — Uses pollinations.ai via URL (no key).
-
-## Notes
-- The adapter uses the OpenAI SDK with configurable `baseURL` and `apiKey`.
-- If a provider does not support the Responses API, it falls back to Chat Completions.
-- When `IMAGE_PROVIDER=openai`, images are generated using a separate image client. Set `IMG_API_KEY` or `OPENAI_API_KEY`, and optionally `IMG_BASE_URL` (defaults to `https://api.openai.com/v1`). If the image client is unavailable, it will fall back to `pollinations.ai`.
+No secrets are stored server-side; settings live in your browser’s localStorage.
 
 ## Deploy to Vercel
-- Import the repository on Vercel, no server secrets required.
-- Runtime settings are user-provided in the Settings modal.
+- One-click deploy: Create a new project on Vercel and import this repository
+- Set Build Command: `next build`
+- Environment variables are not required; users configure in Settings client-side
+- After deployment, your users can paste their own API keys and use the app instantly
 
-## Feature Roadmap
-- Multi-image variations
-- Session sharing links
-- i18n UI
-- Audio soundscapes mapped to vibe_check
+## Get API Keys
+- DeepSeek: https://www.deepseek.com/ (account + API key)
+- OpenAI: https://platform.openai.com/account/api-keys
+
+Use the appropriate Base URL and Model Name for your provider.
+
+## Roadmap
+- Multi-provider image generation adapters
+- Advanced prompt templating with multilingual tuning
+- Sharable gallery cards and social export
+- Theme customization and accessibility improvements
+
+## License
+MIT — see LICENSE
+

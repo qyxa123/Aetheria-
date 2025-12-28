@@ -7,7 +7,7 @@ type ParticleLoaderProps = {
   message?: string;
 };
 
-export default function ParticleLoader({ active }: ParticleLoaderProps) {
+export default function ParticleLoader({ active, message }: ParticleLoaderProps) {
   const controls = useAnimationControls();
 
   useEffect(() => {
@@ -63,7 +63,7 @@ export default function ParticleLoader({ active }: ParticleLoaderProps) {
       </motion.div>
       {active && (
         <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-center text-white/80">
-          <p className="text-sm">Analyzing Psyche...</p>
+          <p className="text-sm">{message || "Shaping Dreamscape..."}</p>
         </div>
       )}
     </div>
